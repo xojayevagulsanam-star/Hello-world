@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="eng">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -42,11 +42,22 @@
     }
 
     button {
-      width: 60px;
-      height: 50px;
-      font-size: 24px;
-      cursor: pointer;
-    }
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 15px;
+  background: #333;
+  color: white;
+  font-size: 32px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #111;
+}
+
+button:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
 
     .empty {
       visibility: hidden;
@@ -69,16 +80,16 @@
   <canvas id="game" width="400" height="400"></canvas>
 
   <div class="buttons">
-    <button class="empty"> </button>
-    <button onclick="changeDirection('up')">⬆️</button>
-    <button class="empty"> </button>
+  <button class="empty"></button>
+  <button onclick="changeDirection('up')">↑</button>
+  <button class="empty"></button>
 
-    <button onclick="changeDirection('left')">⬅️</button>
-    <button onclick="changeDirection('down')">⬇️</button>
-    <button onclick="changeDirection('right')">➡️</button>
-  </div>
+  <button onclick="changeDirection('left')">←</button>
+  <button onclick="changeDirection('down')">↓</button>
+  <button onclick="changeDirection('right')">→</button>
+</div>
 
-  <button id="restart" onclick="restartGame()">🔄 Restart</button>
+  <button id="restart" onclick="restartGame()">Restart</button>
 
   <script>
     const canvas = document.getElementById("game");
@@ -139,7 +150,7 @@
       if (direction === "left") head.x -= box;
       if (direction === "right") head.x += box;
 
-      // Devorga urilish
+      // Wall collision
       if (
         head.x < 0 ||
         head.x >= canvas.width ||
@@ -150,7 +161,7 @@
         return;
       }
 
-      // O'ziga urilish
+      // self collision
       for (let part of snake) {
         if (head.x === part.x && head.y === part.y) {
           gameOver();
@@ -160,7 +171,7 @@
 
       snake.unshift(head);
 
-      // Ovqat yeyish
+      // Eat food
       if (head.x === food.x && head.y === food.y) {
         score++;
         scoreText.textContent = "Score: " + score;
