@@ -161,7 +161,7 @@ button:active {
         return;
       }
 
-      // self collision
+      // Self collision
       for (let part of snake) {
         if (head.x === part.x && head.y === part.y) {
           gameOver();
@@ -171,7 +171,7 @@ button:active {
 
       snake.unshift(head);
 
-      // Eat food
+      // Eating food
       if (head.x === food.x && head.y === food.y) {
         score++;
         scoreText.textContent = "Score: " + score;
