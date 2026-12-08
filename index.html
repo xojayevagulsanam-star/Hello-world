@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake Game</title>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #222;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #score {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      background: black;
+      border: 3px solid white;
+      max-width: 90vw;
+      max-height: 90vw;
+    }
+
+    .buttons {
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: 60px 60px 60px;
+      gap: 5px;
+    }
+
+    button {
+      width: 60px;
+      height: 50px;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .empty {
+      visibility: hidden;
+    }
+
+    #restart {
+      margin-top: 15px;
+      width: auto;
+      padding: 8px 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🐍 Snake Game</h1>
+  <div id="score">Score: 0</div>
+
+  <canvas id="game" width="400" height="400"></canvas>
+
+  <div class="buttons">
+    <button class="empty"> </button>
+    <button onclick="changeDirection('up')">⬆️</button>
+    <button class="empty"> </button>
+
+    <button onclick="changeDirection('left')">⬅️</button>
+    <button onclick="changeDirection('down')">⬇️</button>
+    <button onclick="changeDirection('right')">➡️</button>
+  </div>
+
+  <button id="restart" onclick="restartGame()">🔄 Restart</button>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreText = document.getElementById("score");
+
+    const box = 20;
+
+    let snake;
+    let food;
+    let direction;
+    let score;
+    let game;
+
+    function startGame() {
+      snake = [
+        { x: 200, y: 200 },
+        { x: 180, y: 200 },
+        { x: 160, y: 200 }
+      ];
+
+      food = {
+        x: Math.floor(Math.random() * 20) * box,
+        y: Math.floor(Math.random() * 20) * box
+      };
+
+      direction = "right";
+      score = 0;
+      scoreText.textContent = "Score: 0";
+
+      clearInterval(game);
+      game = setInterval(move, 120);
+    }
+
+    function draw() {
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Food
+      ctx.fillStyle = "red";
+      ctx.fillRect(food.x, food.y, box, box);
+
+      // Snake
+      snake.forEach((part, index) => {
+        ctx.fillStyle = index === 0 ? "lime" : "green";
+        ctx.fillRect(part.x, part.y, box, box);
+      });
+    }
+
+    function move() {
+      const head = {
+        x: snake[0].x,
+        y: snake[0].y
+      };
+
+      if (direction === "up") head.y -= box;
+      if (direction === "down") head.y += box;
+      if (direction === "left") head.x -= box;
+      if (direction === "right") head.x += box;
+
+      // Devorga urilish
+      if (
+        head.x < 0 ||
+        head.x >= canvas.width ||
+        head.y < 0 ||
+        head.y >= canvas.height
+      ) {
+        gameOver();
+        return;
+      }
+
+      // O'ziga urilish
+      for (let part of snake) {
+        if (head.x === part.x && head.y === part.y) {
+          gameOver();
+          return;
+        }
+      }
+
+      snake.unshift(head);
+
+      // Ovqat yeyish
+      if (head.x === food.x && head.y === food.y) {
+        score++;
+        scoreText.textContent = "Score: " + score;
+
+        food = {
+          x: Math.floor(Math.random() * 20) * box,
+          y: Math.floor(Math.random() * 20) * box
+        };
+      } else {
+        snake.pop();
+      }
+
+      draw();
+    }
+
+    function changeDirection(newDirection) {
+      if (newDirection === "up" && direction !== "down") {
+        direction = "up";
+      }
+
+      if (newDirection === "down" && direction !== "up") {
+        direction = "down";
+      }
+
+      if (newDirection === "left" && direction !== "right") {
+        direction = "left";
+      }
+
+      if (newDirection === "right" && direction !== "left") {
+        direction = "right";
+      }
+    }
+
+    function gameOver() {
+      clearInterval(game);
+      alert("Game Over! Score: " + score);
+    }
+
+    function restartGame() {
+      startGame();
+      draw();
+    }
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "ArrowUp") changeDirection("up");
+      if (event.key === "ArrowDown") changeDirection("down");
+      if (event.key === "ArrowLeft") changeDirection("left");
+      if (event.key === "ArrowRight") changeDirection("right");
+    });
+
+    startGame();
+    draw();
+  </script>
+
+</body>
+</html>
