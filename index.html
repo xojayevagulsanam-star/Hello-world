@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="eng">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,7 +22,8 @@
       margin-bottom: 10px;
     }
 
-    #score {
+    #score,
+    #best {
       font-size: 20px;
       margin-bottom: 10px;
     }
@@ -30,8 +31,9 @@
     canvas {
       background: black;
       border: 3px solid white;
-      max-width: 90vw;
-      max-height: 90vw;
+      width: min(90vw, 400px);
+      height: auto;
+      touch-action: none;
     }
 
     .buttons {
@@ -42,22 +44,22 @@
     }
 
     button {
-  width: 60px;
-  height: 60px;
-  border: none;
-  border-radius: 15px;
-  background: #333;
-  color: white;
-  font-size: 32px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 4px 0 #111;
-}
+      width: 60px;
+      height: 60px;
+      border: none;
+      border-radius: 15px;
+      background: #333;
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #111;
+    }
 
-button:active {
-  transform: translateY(4px);
-  box-shadow: none;
-}
+    button:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
 
     .empty {
       visibility: hidden;
@@ -76,18 +78,19 @@ button:active {
 
   <h1>🐍 Snake Game</h1>
   <div id="score">Score: 0</div>
+  <div id="best">Best: 0</div>
 
   <canvas id="game" width="400" height="400"></canvas>
 
   <div class="buttons">
-  <button class="empty"></button>
-  <button onclick="changeDirection('up')">↑</button>
-  <button class="empty"></button>
+    <button class="empty"></button>
+    <button onclick="changeDirection('up')">↑</button>
+    <button class="empty"></button>
 
-  <button onclick="changeDirection('left')">←</button>
-  <button onclick="changeDirection('down')">↓</button>
-  <button onclick="changeDirection('right')">→</button>
-</div>
+    <button onclick="changeDirection('left')">←</button>
+    <button onclick="changeDirection('down')">↓</button>
+    <button onclick="changeDirection('right')">→</button>
+  </div>
 
   <button id="restart" onclick="restartGame()">Restart</button>
 
@@ -95,14 +98,37 @@ button:active {
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     const scoreText = document.getElementById("score");
+    const bestText = document.getElementById("best");
 
     const box = 20;
 
     let snake;
     let food;
     let direction;
+    let nextDirection;
     let score;
     let game;
+
+    // Eng yaxshi natija (brauzerda saqlanadi)
+    let best = 0;
+    try {
+      best = Number(localStorage.getItem("best")) || 0;
+    } catch (e) {
+      best = 0;
+    }
+    bestText.textContent = "Best: " + best;
+
+    // Ovqatni ilon ustiga tushmaydigan joyga qo'yadi
+    function placeFood() {
+      let spot;
+      do {
+        spot = {
+          x: Math.floor(Math.random() * 20) * box,
+          y: Math.floor(Math.random() * 20) * box
+        };
+      } while (snake.some(part => part.x === spot.x && part.y === spot.y));
+      food = spot;
+    }
 
     function startGame() {
       snake = [
@@ -111,12 +137,10 @@ button:active {
         { x: 160, y: 200 }
       ];
 
-      food = {
-        x: Math.floor(Math.random() * 20) * box,
-        y: Math.floor(Math.random() * 20) * box
-      };
+      placeFood();
 
       direction = "right";
+      nextDirection = "right";
       score = 0;
       scoreText.textContent = "Score: 0";
 
@@ -140,6 +164,8 @@ button:active {
     }
 
     function move() {
+      direction = nextDirection;
+
       const head = {
         x: snake[0].x,
         y: snake[0].y
@@ -175,11 +201,7 @@ button:active {
       if (head.x === food.x && head.y === food.y) {
         score++;
         scoreText.textContent = "Score: " + score;
-
-        food = {
-          x: Math.floor(Math.random() * 20) * box,
-          y: Math.floor(Math.random() * 20) * box
-        };
+        placeFood();
       } else {
         snake.pop();
       }
@@ -189,25 +211,43 @@ button:active {
 
     function changeDirection(newDirection) {
       if (newDirection === "up" && direction !== "down") {
-        direction = "up";
+        nextDirection = "up";
       }
 
       if (newDirection === "down" && direction !== "up") {
-        direction = "down";
+        nextDirection = "down";
       }
 
       if (newDirection === "left" && direction !== "right") {
-        direction = "left";
+        nextDirection = "left";
       }
 
       if (newDirection === "right" && direction !== "left") {
-        direction = "right";
+        nextDirection = "right";
       }
     }
 
     function gameOver() {
       clearInterval(game);
-      alert("Game Over! Score: " + score);
+
+      // Eng yaxshi natijani yangilash
+      if (score > best) {
+        best = score;
+        try {
+          localStorage.setItem("best", best);
+        } catch (e) {}
+        bestText.textContent = "Best: " + best;
+      }
+
+      // O'yin ustiga "Game Over" yozuvi
+      ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "white";
+      ctx.textAlign = "center";
+      ctx.font = "bold 32px Arial";
+      ctx.fillText("Game Over", canvas.width / 2, canvas.height / 2 - 10);
+      ctx.font = "20px Arial";
+      ctx.fillText("Score: " + score, canvas.width / 2, canvas.height / 2 + 25);
     }
 
     function restartGame() {
@@ -215,11 +255,31 @@ button:active {
       draw();
     }
 
+    // Klaviatura
     document.addEventListener("keydown", function(event) {
       if (event.key === "ArrowUp") changeDirection("up");
       if (event.key === "ArrowDown") changeDirection("down");
       if (event.key === "ArrowLeft") changeDirection("left");
       if (event.key === "ArrowRight") changeDirection("right");
+    });
+
+    // Telefonda surish (swipe)
+    let startX, startY;
+
+    canvas.addEventListener("touchstart", function (e) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    });
+
+    canvas.addEventListener("touchend", function (e) {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        changeDirection(dx > 0 ? "right" : "left");
+      } else {
+        changeDirection(dy > 0 ? "down" : "up");
+      }
     });
 
     startGame();
